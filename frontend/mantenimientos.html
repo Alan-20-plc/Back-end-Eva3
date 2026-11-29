@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mantenimientos - BuildCorp Enterprise</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrapper">
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h4 class="mb-0"><i class="bi bi-tools text-warning me-2"></i>Build<span style="color:var(--brand-orange)">Corp</span></h4>
+        </div>
+        <ul class="list-unstyled components">
+            <li><a href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Panel de Control</a></li>
+            <li><a href="inventario.html"><i class="bi bi-box-seam"></i> Inventario de Activos</a></li>
+            <li><a href="personal.html"><i class="bi bi-people-fill"></i> Personal y Contratistas</a></li>
+            <li class="active"><a href="mantenimientos.html"><i class="bi bi-wrench-adjustable"></i> Mantenimientos</a></li>
+            <li><a href="reportes.html"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a></li>
+        </ul>
+    </nav>
+
+    <div id="content">
+        <nav class="top-navbar d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold text-dark">Control de Mantenimientos</h5>
+                <small class="text-muted">Programación preventiva y reparaciones de equipos</small>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="user-badge me-4">
+                    <i class="bi bi-person-circle me-1"></i> <span id="currentUserLabel">USUARIO</span>
+                </div>
+                <button type="button" onclick="logout()" class="btn btn-outline-danger btn-sm fw-bold">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="main-card">
+                <div class="main-card-header" style="border-top: 4px solid #e74c3c;">
+                    <span><i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i> PROGRAMACIÓN DE MANTENIMIENTOS</span>
+                    <button type="button" class="btn btn-sm btn-dark" onclick="abrirModalCrear()">
+                        <i class="bi bi-plus-lg"></i> Agendar Revisión
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Equipo</th>
+                                <th>Descripción</th>
+                                <th>Fecha Preventiva</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mantenimientosBody">
+                            <tr><td colspan="5" class="text-center py-4 text-muted">Cargando mantenimientos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AGENDAR REVISIÓN -->
+<div class="modal fade" id="modalMantenimiento" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="bi bi-wrench-adjustable me-2"></i>Agendar Mantenimiento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="mantenimientoForm">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">SELECCIONAR EQUIPO</label>
+                        <select id="selectEquipo" class="form-select" required>
+                            <option value="" disabled selected>Cargando herramientas...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">DESCRIPCIÓN DE FALLA / REVISIÓN</label>
+                        <textarea id="descripcionFalla" class="form-control" rows="2" placeholder="Ej: Mantenimiento preventivo programado" required></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-muted small">PRÓXIMA FECHA PREVENTIVA</label>
+                        <input type="date" id="proximaFecha" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark px-4">Guardar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+    let modalInstance;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        modalInstance = new bootstrap.Modal(document.getElementById('modalMantenimiento'));
+        if (requireAuth()) {
+            cargarDatos();
+        }
+    });
+
+    async function cargarDatos() {
+        try {
+            const [resMant, resHerr] = await Promise.all([
+                apiFetch('/api/mantenimientos/'),
+                apiFetch('/api/herramientas/'),
+            ]);
+
+            const herramientas = resHerr.data || [];
+            const sel = document.getElementById('selectEquipo');
+            sel.innerHTML = '<option value="" disabled selected>Elija una herramienta del inventario...</option>';
+            herramientas.forEach(h => {
+                sel.innerHTML += `<option value="${h.id}">[${escapeHtml(h.codigo_inventario)}] ${escapeHtml(h.nombre)}</option>`;
+            });
+
+            const mantenimientos = resMant.data || [];
+            const tbody = document.getElementById('mantenimientosBody');
+            if (mantenimientos.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-shield-check fs-1 d-block mb-3 text-success"></i>
+                            <h5>Todos los equipos están al día</h5>
+                            <p class="mb-0">No hay mantenimientos preventivos programados en este momento.</p>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = mantenimientos.map(m => `
+                <tr>
+                    <td class="fw-bold">${escapeHtml(m.herramienta_nombre || '#' + m.herramienta)}</td>
+                    <td>${escapeHtml(m.descripcion_falla)}</td>
+                    <td class="text-danger fw-bold"><i class="bi bi-calendar-event me-1"></i>${escapeHtml(m.proxima_fecha_preventiva || m.fecha_inicio)}</td>
+                    <td>
+                        ${m.fecha_fin
+                            ? `<span class="badge bg-success">Completado (${escapeHtml(m.fecha_fin)})</span>`
+                            : '<span class="badge bg-warning text-dark">Pendiente</span>'}
+                    </td>
+                    <td>
+                        ${!m.fecha_fin
+                            ? `<button class="btn btn-sm btn-success me-1" onclick="completarMantenimiento(${m.id})"><i class="bi bi-check2-circle"></i> Completar</button>`
+                            : ''}
+                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarMantenimiento(${m.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function abrirModalCrear() {
+        document.getElementById('mantenimientoForm').reset();
+        modalInstance.show();
+    }
+
+    document.getElementById('mantenimientoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            herramienta: Number(document.getElementById('selectEquipo').value),
+            descripcion_falla: document.getElementById('descripcionFalla').value.trim(),
+            proxima_fecha_preventiva: document.getElementById('proximaFecha').value,
+        };
+
+        try {
+            const res = await apiFetch('/api/mantenimientos/', { method: 'POST', body: JSON.stringify(payload) });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data), 'danger');
+                return;
+            }
+            modalInstance.hide();
+            showGlobalAlert('Mantenimiento agendado correctamente.', 'success');
+            cargarDatos();
+        } catch (err) {
+            console.error(err);
+        }
+    });
+
+    async function completarMantenimiento(id) {
+        const hoy = new Date().toISOString().split('T')[0];
+        try {
+            const res = await apiFetch(`/api/mantenimientos/${id}/`, {
+                method: 'PATCH',
+                body: JSON.stringify({ fecha_fin: hoy }),
+            });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data), 'danger');
+                return;
+            }
+            showGlobalAlert('Mantenimiento marcado como completado.', 'success');
+            cargarDatos();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function eliminarMantenimiento(id) {
+        if (!confirm('¿Eliminar este registro de mantenimiento?')) return;
+        try {
+            const res = await apiFetch(`/api/mantenimientos/${id}/`, { method: 'DELETE' });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data), 'danger');
+                return;
+            }
+            showGlobalAlert('Mantenimiento eliminado.', 'success');
+            cargarDatos();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+</script>
+</body>
+</html>

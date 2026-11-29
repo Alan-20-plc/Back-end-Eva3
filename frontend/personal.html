@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal - BuildCorp Enterprise</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrapper">
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h4 class="mb-0"><i class="bi bi-tools text-warning me-2"></i>Build<span style="color:var(--brand-orange)">Corp</span></h4>
+        </div>
+        <ul class="list-unstyled components">
+            <li><a href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Panel de Control</a></li>
+            <li><a href="inventario.html"><i class="bi bi-box-seam"></i> Inventario de Activos</a></li>
+            <li class="active"><a href="personal.html"><i class="bi bi-people-fill"></i> Personal y Contratistas</a></li>
+            <li><a href="mantenimientos.html"><i class="bi bi-wrench-adjustable"></i> Mantenimientos</a></li>
+            <li><a href="reportes.html"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a></li>
+        </ul>
+    </nav>
+
+    <div id="content">
+        <nav class="top-navbar d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold text-dark">Directorio de Personal</h5>
+                <small class="text-muted">Gestión de contratistas y responsables de obra</small>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="user-badge me-4">
+                    <i class="bi bi-person-circle me-1"></i> <span id="currentUserLabel">USUARIO</span>
+                </div>
+                <button type="button" onclick="logout()" class="btn btn-outline-danger btn-sm fw-bold">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="main-card">
+                <div class="main-card-header" style="border-top: 4px solid #3498db;">
+                    <span><i class="bi bi-person-badge-fill me-2 text-primary"></i> LISTADO DE CONTRATISTAS</span>
+                    <button type="button" class="btn btn-sm btn-dark" onclick="abrirModalCrear()">
+                        <i class="bi bi-person-plus-fill"></i> Nuevo Registro
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>RUT</th>
+                                <th>Nombre Completo</th>
+                                <th>Empresa</th>
+                                <th>Teléfono</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="personalBody">
+                            <tr><td colspan="7" class="text-center py-4 text-muted">Cargando contratistas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONTRATISTA -->
+<div class="modal fade" id="modalPersonal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="modalPersonalTitle"><i class="bi bi-person-plus-fill me-2"></i>Registrar Contratista</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="personalForm">
+                <input type="hidden" id="contratistaId">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">RUT</label>
+                        <input type="text" id="rut" class="form-control" placeholder="Ej: 12.345.678-9" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">NOMBRE COMPLETO</label>
+                        <input type="text" id="nombreCompleto" class="form-control" placeholder="Ej: Juan Pérez" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">EMPRESA</label>
+                        <input type="text" id="empresa" class="form-control" placeholder="Ej: Constructora SPA" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">TELÉFONO</label>
+                        <input type="text" id="telefono" class="form-control" placeholder="Ej: +56912345678" required>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="bloqueadoMorosidad">
+                        <label class="form-check-label fw-bold text-danger" for="bloqueadoMorosidad">Bloqueado por morosidad</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark px-4">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+    let modalInstance;
+    let contratistasCache = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        modalInstance = new bootstrap.Modal(document.getElementById('modalPersonal'));
+        if (requireAuth()) {
+            cargarContratistas();
+        }
+    });
+
+    async function cargarContratistas() {
+        try {
+            const res = await apiFetch('/api/contratistas/');
+            contratistasCache = res.data || [];
+            const tbody = document.getElementById('personalBody');
+
+            if (contratistasCache.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-people fs-1 d-block mb-3 text-secondary"></i>
+                            <h5>Sin personal registrado</h5>
+                            <p class="mb-0">Aún no has agregado contratistas a la base de datos.</p>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = contratistasCache.map(c => `
+                <tr>
+                    <td class="fw-bold text-muted">#${c.id}</td>
+                    <td>${escapeHtml(c.rut)}</td>
+                    <td class="fw-bold">${escapeHtml(c.nombre_completo)}</td>
+                    <td>${escapeHtml(c.empresa)}</td>
+                    <td>${escapeHtml(c.telefono)}</td>
+                    <td>
+                        ${c.bloqueado_por_morosidad
+                            ? '<span class="badge bg-danger">Bloqueado (Moroso)</span>'
+                            : '<span class="badge bg-success">Activo en Obra</span>'}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalEditar(${c.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarContratista(${c.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function abrirModalCrear() {
+        document.getElementById('contratistaId').value = '';
+        document.getElementById('personalForm').reset();
+        document.getElementById('modalPersonalTitle').innerHTML = '<i class="bi bi-person-plus-fill me-2"></i>Registrar Contratista';
+        modalInstance.show();
+    }
+
+    function abrirModalEditar(id) {
+        const c = contratistasCache.find(item => item.id === id);
+        if (!c) return;
+        document.getElementById('contratistaId').value = c.id;
+        document.getElementById('rut').value = c.rut;
+        document.getElementById('nombreCompleto').value = c.nombre_completo;
+        document.getElementById('empresa').value = c.empresa;
+        document.getElementById('telefono').value = c.telefono;
+        document.getElementById('bloqueadoMorosidad').checked = !!c.bloqueado_por_morosidad;
+        document.getElementById('modalPersonalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Editar Contratista';
+        modalInstance.show();
+    }
+
+    document.getElementById('personalForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('contratistaId').value;
+        const payload = {
+            rut: document.getElementById('rut').value.trim(),
+            nombre_completo: document.getElementById('nombreCompleto').value.trim(),
+            empresa: document.getElementById('empresa').value.trim(),
+            telefono: document.getElementById('telefono').value.trim(),
+            bloqueado_por_morosidad: document.getElementById('bloqueadoMorosidad').checked,
+        };
+
+        const endpoint = id ? `/api/contratistas/${id}/` : '/api/contratistas/';
+        const method = id ? 'PUT' : 'POST';
+
+        try {
+            const res = await apiFetch(endpoint, { method, body: JSON.stringify(payload) });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data), 'danger');
+                return;
+            }
+            modalInstance.hide();
+            showGlobalAlert(id ? 'Contratista actualizado.' : 'Contratista registrado.', 'success');
+            cargarContratistas();
+        } catch (err) {
+            console.error(err);
+        }
+    });
+
+    async function eliminarContratista(id) {
+        if (!confirm('¿Estás seguro de eliminar este contratista?')) return;
+        try {
+            const res = await apiFetch(`/api/contratistas/${id}/`, { method: 'DELETE' });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data, 'No se puede eliminar (puede tener préstamos asociados).'), 'danger');
+                return;
+            }
+            showGlobalAlert('Contratista eliminado.', 'success');
+            cargarContratistas();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+</script>
+</body>
+</html>
