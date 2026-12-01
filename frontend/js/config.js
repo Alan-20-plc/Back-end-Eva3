@@ -5,4 +5,4 @@
  * const MEDIA_URL = "https://o7ri7rmojl.execute-api.us-east-1.amazonaws.com";
  */
 const API_URL = "https://o7ri7rmojl.execute-api.us-east-1.amazonaws.com/api";
-const MEDIA_URL = "https://o7ri7rmojl.execute-api.us-east-1.amazonaws.com";
+const MEDIA_URL = "http://54.146.227.160:8000";

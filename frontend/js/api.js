@@ -5,7 +5,7 @@
 const _API_URL = typeof API_URL !== "undefined" ? API_URL : "https://o7ri7rmojl.execute-api.us-east-1.amazonaws.com/api";
 const _MEDIA_URL = typeof MEDIA_URL !== "undefined" ? MEDIA_URL : "https://o7ri7rmojl.execute-api.us-east-1.amazonaws.com";
 const MEDIA_BASE_URL = _MEDIA_URL;
-const API_BASE_URL = _API_URL;
+const API_BASE_URL = _API_URL;"http://54.146.227.160:8000";
 
 const STORAGE_KEYS = {
     ACCESS: 'buildcorp_access_token',
