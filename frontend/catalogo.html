@@ -214,11 +214,14 @@
             }
 
             grid.innerHTML = filtrados.map(m => {
-                const imgUrl = resolveMediaUrl(m.imagen);
-                const imgHtml = imgUrl
-                    ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(m.nombre)}">`
-                    : `<div class="text-secondary text-center p-4"><i class="fas fa-tractor fs-1 opacity-25 d-block mb-2"></i><small>Sin foto</small></div>`;
-                const disponible = m.estado === 'DISPONIBLE';
+    const rawImg = m.imagen || '';
+    const imgSrc = rawImg.includes('/media/')
+        ? `${MEDIA_BASE_URL}${rawImg.substring(rawImg.indexOf('/media/'))}`
+        : rawImg;
+    const imgHtml = imgSrc
+        ? `<img src="${imgSrc}" alt="${m.nombre}" class="w-100 h-100 object-fit-cover">`
+        : `<div class="d-flex align-items-center justify-content-center h-100 bg-light text-muted"><i class="bi bi-image fs-1"></i></div>`;
+    const disponible = m.estado === 'DISPONIBLE';
 
                 return `
                     <div class="col-12 col-sm-6 col-lg-4">
