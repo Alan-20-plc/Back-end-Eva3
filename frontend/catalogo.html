@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildCorp Rental | Arriendo de Maquinaria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR HORIZONTAL (VISTA USUARIO - EVA 2) -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3 sticky-top">
+        <div class="container">
+            <a href="/catalogo" class="navbar-brand fw-bold text-dark text-decoration-none fs-4">
+                <i class="fas fa-hammer text-warning me-2"></i>BuildCorp <span class="text-warning">Rental</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto align-items-lg-center">
+                    <li class="nav-item px-2"><a class="nav-link fw-bold text-dark active" href="/catalogo">Inicio / Catálogo</a></li>
+                    <li class="nav-item px-2"><a class="nav-link text-secondary fw-semibold" href="/mis_contratos">Mis Contratos</a></li>
+                    <li class="nav-item px-2"><a class="nav-link text-secondary" href="#catalogo-equipos">Equipos</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    <span class="text-dark me-2 fw-semibold small d-none d-lg-inline">
+                        <i class="fas fa-user-circle text-primary me-1"></i> <span id="currentUserLabel">USUARIO</span>
+                    </span>
+
+                    <a href="/inventario" class="btn btn-outline-danger btn-sm fw-bold">
+                        <i class="fas fa-cogs me-1"></i> Panel Admin
+                    </a>
+
+                    <a href="/carro" class="btn btn-dark btn-sm fw-bold position-relative px-3" title="Carro de Arriendo">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                    </a>
+
+                    <button type="button" onclick="logout()" class="btn btn-outline-secondary btn-sm border-0" title="Cerrar sesión">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BANNER PRINCIPAL (HERO SECTION EVA 2) -->
+    <header class="hero-section py-5">
+        <div class="container my-auto text-center text-md-start py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold text-white mb-3 text-uppercase" style="letter-spacing: 1px;">Arriendo de Maquinaria</h1>
+                    <p class="lead text-light mb-4 fs-5 opacity-90">Flota confiable, equipos de alto estándar y el respaldo que cada operación exige en la región.</p>
+                    <div class="d-flex gap-3 justify-content-center justify-content-md-start">
+                        <a href="#catalogo-equipos" class="btn btn-warning btn-lg fw-bold text-dark px-4 shadow">Ver Maquinaria &raquo;</a>
+                        <a href="/carro" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                            <i class="fas fa-shopping-cart me-2"></i>Mi Carro
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-dark bg-opacity-75 py-3 border-top border-secondary text-white small d-none d-md-block">
+            <div class="container">
+                <div class="row text-center text-md-start">
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <i class="fas fa-envelope text-warning me-2"></i> Envíanos un correo: <strong>contacto@buildcorp.cl</strong>
+                    </div>
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <i class="fas fa-map-marker-alt text-warning me-2"></i> Nuestra ubicación: <strong>Temuco / Padre Las Casas</strong>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <i class="fas fa-phone-alt text-warning me-2"></i> Hablemos: <strong>+56 9 5555 7832</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- BUSCADOR, FILTROS Y TARJETAS DE MAQUINARIA -->
+    <div class="container py-5 flex-grow-1" id="catalogo-equipos">
+        <div class="row g-3 align-items-end mb-4 bg-white p-4 rounded-4 shadow-sm border">
+            <div class="col-md-5">
+                <label class="form-label fw-bold text-muted small">BUSCAR MAQUINARIA</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Ej: Retroexcavadora, CAT, Bobcat...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold text-muted small">MARCA / CATEGORÍA</label>
+                <select id="marcaFilter" class="form-select">
+                    <option value="">Todas las marcas</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-bold text-muted small">ESTADO</label>
+                <select id="estadoFilter" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="DISPONIBLE">Disponible</option>
+                    <option value="EN_ARRIENDO">En Arriendo</option>
+                    <option value="EN_USO">En Uso</option>
+                    <option value="MANTENIMIENTO">Mantenimiento</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="button" id="btnLimpiarFiltros" class="btn btn-outline-secondary fw-semibold">
+                    <i class="fas fa-undo me-1"></i> Limpiar
+                </button>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark mb-0"><i class="fas fa-tractor text-warning me-2"></i>Equipos Disponibles</h3>
+            <span class="text-muted small fw-semibold" id="totalResultados">Cargando equipos...</span>
+        </div>
+
+        <div class="row g-4" id="catalogoGrid">
+            <div class="col-12 text-center py-5 text-muted">Cargando catálogo desde API...</div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-auto border-top border-secondary">
+        <div class="container">
+            <h6 class="mb-1 fw-bold text-uppercase" style="font-size: 0.8rem;">BuildCorp Rental & ConstructRental</h6>
+            <p class="mb-0 text-muted small">Plataforma de Arriendo de Maquinaria Pesada · API REST + JWT</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        let catalogoCache = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (requireAuth()) {
+                cargarCatalogo();
+            }
+            document.getElementById('searchInput').addEventListener('input', renderCatalogo);
+            document.getElementById('marcaFilter').addEventListener('change', renderCatalogo);
+            document.getElementById('estadoFilter').addEventListener('change', renderCatalogo);
+            document.getElementById('btnLimpiarFiltros').addEventListener('click', () => {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('marcaFilter').value = '';
+                document.getElementById('estadoFilter').value = '';
+                renderCatalogo();
+            });
+        });
+
+        async function cargarCatalogo() {
+            try {
+                const res = await apiFetch('/herramientas/');
+                catalogoCache = res.data || [];
+
+                const marcaSelect = document.getElementById('marcaFilter');
+                const marcas = [...new Set(catalogoCache.map(m => m.marca).filter(Boolean))].sort();
+                marcaSelect.innerHTML = '<option value="">Todas las marcas</option>';
+                marcas.forEach(marca => {
+                    marcaSelect.innerHTML += `<option value="${escapeHtml(marca)}">${escapeHtml(marca)}</option>`;
+                });
+
+                renderCatalogo();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function badgeEstadoCatalogo(estado) {
+            const map = {
+                'DISPONIBLE': ['bg-success', 'Disponible'],
+                'EN_ARRIENDO': ['bg-warning text-dark', 'En Arriendo'],
+                'EN_USO': ['bg-warning text-dark', 'En Uso'],
+                'MANTENIMIENTO': ['bg-info text-dark', 'Mantenimiento'],
+                'DADO_DE_BAJA': ['bg-danger', 'Dado de Baja'],
+            };
+            const [cls, label] = map[estado] || ['bg-secondary', estado];
+            return `<span class="badge ${cls} rounded-pill px-3 py-2">${escapeHtml(label)}</span>`;
+        }
+
+        function renderCatalogo() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const marca = document.getElementById('marcaFilter').value;
+            const estado = document.getElementById('estadoFilter').value;
+
+            const filtrados = catalogoCache.filter(m => {
+                const matchText = !query ||
+                    (m.nombre || '').toLowerCase().includes(query) ||
+                    (m.marca || '').toLowerCase().includes(query) ||
+                    (m.codigo_inventario || '').toLowerCase().includes(query);
+                const matchMarca = !marca || m.marca === marca;
+                const matchEstado = !estado || m.estado === estado;
+                return matchText && matchMarca && matchEstado;
+            });
+
+            document.getElementById('totalResultados').textContent = `${filtrados.length} equipo(s) encontrado(s)`;
+            const grid = document.getElementById('catalogoGrid');
+
+            if (filtrados.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5 text-muted bg-white rounded-4 border">
+                        <i class="fas fa-box-open fs-1 mb-3 opacity-50 d-block"></i>
+                        <h5>No se encontraron maquinarias</h5>
+                        <p class="mb-0">Intenta cambiar los filtros de búsqueda.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtrados.map(m => {
+                const imgUrl = resolveMediaUrl(m.imagen);
+                const imgHtml = imgUrl
+                    ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(m.nombre)}">`
+                    : `<div class="text-secondary text-center p-4"><i class="fas fa-tractor fs-1 opacity-25 d-block mb-2"></i><small>Sin foto</small></div>`;
+                const disponible = m.estado === 'DISPONIBLE';
+
+                return `
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden card-hover">
+                            <div class="machinery-img-wrap position-relative">
+                                ${imgHtml}
+                                <div class="position-absolute top-0 end-0 m-3">
+                                    ${badgeEstadoCatalogo(m.estado)}
+                                </div>
+                            </div>
+                            <div class="card-body d-flex flex-column p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted small fw-bold">${escapeHtml(m.marca)}</span>
+                                    <code class="small">${escapeHtml(m.codigo_inventario)}</code>
+                                </div>
+                                <h5 class="card-title fw-bold text-dark mb-2">${escapeHtml(m.nombre)}</h5>
+                                <p class="card-text text-muted small flex-grow-1">
+                                    ${escapeHtml(m.descripcion || 'Equipo profesional certificado para faenas de construcción.')}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mt-2 mb-3">
+                                    <span class="text-muted small">Tarifa diaria</span>
+                                    <span class="fs-4 fw-bold text-success">${formatCLP(m.precio_diario)} <small class="fs-6 text-muted fw-normal">/ día</small></span>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="/detalle?id=${m.id}" class="btn btn-outline-dark fw-semibold">
+                                        <i class="fas fa-eye me-1"></i> Ver Detalle
+                                    </a>
+                                    <button type="button" class="btn btn-warning fw-bold text-dark"
+                                        ${disponible ? '' : 'disabled'}
+                                        onclick="agregarDesdeCatalogo(${m.id})">
+                                        <i class="fas fa-cart-plus me-1"></i> ${disponible ? 'Arrendar / Agregar al Carro' : 'No Disponible'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function agregarDesdeCatalogo(id) {
+            const maquina = catalogoCache.find(m => m.id === id);
+            if (maquina) {
+                addToCart(maquina);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Contratos | BuildCorp Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR HORIZONTAL (VISTA USUARIO - EVA 2) -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3 sticky-top">
+        <div class="container">
+            <a href="/catalogo" class="navbar-brand fw-bold text-dark text-decoration-none fs-4">
+                <i class="fas fa-hammer text-warning me-2"></i>BuildCorp <span class="text-warning">Rental</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto align-items-lg-center">
+                    <li class="nav-item px-2"><a class="nav-link text-secondary fw-semibold" href="/catalogo">Inicio / Catálogo</a></li>
+                    <li class="nav-item px-2"><a class="nav-link fw-bold text-dark active" href="/mis_contratos">Mis Contratos</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    <span class="text-dark me-2 fw-semibold small d-none d-lg-inline">
+                        <i class="fas fa-user-circle text-primary me-1"></i> <span id="currentUserLabel">USUARIO</span>
+                    </span>
+
+                    <a href="/inventario" class="btn btn-outline-danger btn-sm fw-bold">
+                        <i class="fas fa-cogs me-1"></i> Panel Admin
+                    </a>
+
+                    <a href="/carro" class="btn btn-dark btn-sm fw-bold position-relative px-3" title="Carro de Arriendo">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                    </a>
+
+                    <button type="button" onclick="logout()" class="btn btn-outline-secondary btn-sm border-0" title="Cerrar sesión">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 flex-grow-1">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-0" style="color: #2c3e50;"><i class="fas fa-file-signature text-warning me-2"></i>Mis Contratos de Arriendo</h2>
+                <small class="text-muted">Revisa el estado, fechas y montos de tus arriendos</small>
+            </div>
+            <a href="/catalogo" class="btn btn-warning fw-bold text-dark">
+                <i class="fas fa-plus me-1"></i> Arrendar Otra Máquina
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">N°</th>
+                            <th>Maquinaria</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Término</th>
+                            <th class="text-center">Días</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-center">Firma</th>
+                            <th class="text-center pe-4">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="misContratosBody">
+                        <tr><td colspan="8" class="text-center py-5 text-muted">Cargando tus contratos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-auto border-top border-secondary">
+        <div class="container">
+            <h6 class="mb-1 fw-bold text-uppercase" style="font-size: 0.8rem;">BuildCorp Rental & ConstructRental</h6>
+            <p class="mb-0 text-muted small">Plataforma de Arriendo de Maquinaria Pesada · API REST + JWT</p>
+        </div>
+    </footer>
+
+    <!-- MODAL VER FIRMA -->
+    <div class="modal fade" id="modalFirma" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fas fa-pen-nib me-2"></i>Firma Digital del Contrato</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center p-4 bg-light">
+                    <img id="modalFirmaImg" src="" alt="Firma Digital" class="img-fluid border rounded bg-white p-2 shadow-sm">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        let firmaModal;
+        document.addEventListener('DOMContentLoaded', () => {
+            firmaModal = new bootstrap.Modal(document.getElementById('modalFirma'));
+            if (requireAuth()) {
+                cargarMisContratos();
+            }
+        });
+
+        function verFirma(dataUrl) {
+            document.getElementById('modalFirmaImg').src = dataUrl;
+            firmaModal.show();
+        }
+
+        function badgeEstadoContrato(estado) {
+            const map = {
+                'Activo': 'bg-success',
+                'Pendiente': 'bg-warning text-dark',
+                'Finalizado': 'bg-secondary',
+                'Cancelado': 'bg-danger',
+            };
+            const cls = map[estado] || 'bg-secondary';
+            return `<span class="badge ${cls} rounded-pill px-3">${escapeHtml(estado)}</span>`;
+        }
+
+        async function cargarMisContratos() {
+            try {
+                const res = await apiFetch('/contratos/');
+                const lista = res.data || [];
+                const tbody = document.getElementById('misContratosBody');
+
+                if (lista.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-file-contract fs-1 opacity-50 mb-3 d-block"></i>
+                                Aún no tienes contratos registrados. <a href="/catalogo" class="fw-bold text-decoration-none">Explora el catálogo</a>.
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = lista.map(c => {
+                    const firmaBtn = c.firma_imagen
+                        ? `<button type="button" class="btn btn-sm btn-outline-dark" onclick="verFirma('${escapeHtml(c.firma_imagen)}')"><i class="fas fa-eye me-1"></i>Ver Firma</button>`
+                        : '<span class="text-muted small">-</span>';
+                    return `
+                    <tr>
+                        <td class="ps-4 fw-bold text-secondary">#${c.id}</td>
+                        <td>
+                            <div class="fw-bold text-dark">${escapeHtml(c.herramienta_nombre || 'Equipo #' + c.herramienta)}</div>
+                            <code class="small">${escapeHtml(c.herramienta_codigo || '')}</code>
+                        </td>
+                        <td>${escapeHtml(c.fecha_inicio)}</td>
+                        <td>${escapeHtml(c.fecha_fin)}</td>
+                        <td class="text-center fw-semibold">${c.dias_totales}</td>
+                        <td class="text-end fw-bold text-success">${formatCLP(c.total_pagar)}</td>
+                        <td class="text-center">${firmaBtn}</td>
+                        <td class="text-center pe-4">${badgeEstadoContrato(c.estado)}</td>
+                    </tr>
+                `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

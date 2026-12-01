@@ -16,11 +16,14 @@
             <h4 class="mb-0"><i class="bi bi-tools text-warning me-2"></i>Build<span style="color:var(--brand-orange)">Corp</span></h4>
         </div>
         <ul class="list-unstyled components">
-            <li class="active"><a href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Panel de Control</a></li>
-            <li><a href="inventario.html"><i class="bi bi-box-seam"></i> Inventario de Activos</a></li>
-            <li><a href="personal.html"><i class="bi bi-people-fill"></i> Personal y Contratistas</a></li>
-            <li><a href="mantenimientos.html"><i class="bi bi-wrench-adjustable"></i> Mantenimientos</a></li>
-            <li><a href="reportes.html"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a></li>
+            <li class="active"><a href="/dashboard"><i class="bi bi-grid-1x2-fill"></i> Panel de Control</a></li>
+            <li><a href="/inventario"><i class="bi bi-box-seam"></i> Inventario Admin</a></li>
+            <li><a href="/contratos"><i class="bi bi-file-earmark-text"></i> Contratos Admin</a></li>
+            <li><a href="/personal"><i class="bi bi-people-fill"></i> Personal</a></li>
+            <li><a href="/mantenimientos"><i class="bi bi-wrench-adjustable"></i> Mantenimientos</a></li>
+            <li><a href="/reportes"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a></li>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 20px;">
+            <li><a href="/catalogo" class="text-warning fw-bold"><i class="bi bi-shop"></i> Ver Tienda (Vista Usuario)</a></li>
         </ul>
     </nav>
 
@@ -96,16 +99,20 @@
                                     </div>
                                 </div>
                                 <div class="row mb-4">
-                                    <div class="col-md-6 mb-3 mb-md-0">
+                                    <div class="col-md-5 mb-3 mb-md-0">
                                         <label class="form-label">Fecha Límite Devolución</label>
                                         <input type="date" id="fechaEsperada" class="form-control shadow-sm" required>
                                     </div>
-                                    <div class="col-md-6 d-flex align-items-end">
-                                        <div class="checkbox-container w-100 d-flex align-items-center">
-                                            <input type="checkbox" class="form-check-input mt-0 me-3" id="firmaEntrega" style="width: 20px; height: 20px;">
-                                            <label class="form-check-label fw-bold text-success" style="font-size:0.9rem" for="firmaEntrega">
-                                                <i class="bi bi-pen-fill"></i> Firma Digital Entrega
-                                            </label>
+                                    <div class="col-md-7">
+                                        <label class="form-label">Firma Digital Manuscrita del Responsable</label>
+                                        <div class="border rounded-3 bg-white p-2 text-center shadow-sm">
+                                            <canvas id="signatureCanvas" width="380" height="130" style="border: 1px dashed #cbd5e1; border-radius: 6px; width: 100%; height: 130px; touch-action: none; cursor: crosshair; background: #fff;"></canvas>
+                                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                                <small class="text-muted">Dibuja tu firma con mouse o dedo</small>
+                                                <button type="button" id="btnLimpiarFirma" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-eraser"></i> Limpiar Firma
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -128,11 +135,12 @@
                                         <th>Herramienta</th>
                                         <th>Contratista</th>
                                         <th>Devolución Esperada</th>
+                                        <th>Firma</th>
                                         <th>Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody id="prestamosActivosBody">
-                                    <tr><td colspan="4" class="text-center py-4 text-muted">Cargando préstamos...</td></tr>
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">Cargando préstamos...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -163,11 +171,40 @@
     </div>
 </div>
 
+<!-- MODAL VER FIRMA -->
+<div class="modal fade" id="modalFirma" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="bi bi-pen-fill me-2"></i>Firma Digital Registrada</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-4 bg-light">
+                <img id="modalFirmaImg" src="" alt="Firma Digital" class="img-fluid border rounded bg-white p-2 shadow-sm">
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script>
 <script src="js/api.js"></script>
+<script src="js/signature.js"></script>
 <script>
-    if (requireAuth()) {
-        cargarDashboard();
+    let signaturePad;
+    let firmaModal;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        signaturePad = initSignaturePad('signatureCanvas', 'btnLimpiarFirma');
+        firmaModal = new bootstrap.Modal(document.getElementById('modalFirma'));
+        if (requireAuth()) {
+            cargarDashboard();
+        }
+    });
+
+    function verFirma(dataUrl) {
+        document.getElementById('modalFirmaImg').src = dataUrl;
+        firmaModal.show();
     }
 
     async function cargarDashboard() {
@@ -210,20 +247,26 @@
             // Tabla Préstamos Activos
             const tbody = document.getElementById('prestamosActivosBody');
             if (activos.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No hay préstamos activos en este momento.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No hay préstamos activos en este momento.</td></tr>';
             } else {
-                tbody.innerHTML = activos.map(p => `
+                tbody.innerHTML = activos.map(p => {
+                    const firmaBtn = p.firma_imagen
+                        ? `<button type="button" class="btn btn-sm btn-outline-dark" onclick="verFirma('${escapeHtml(p.firma_imagen)}')"><i class="bi bi-eye"></i> Ver Firma</button>`
+                        : '<span class="text-muted small">Sin firma</span>';
+                    return `
                     <tr>
                         <td class="fw-bold">${escapeHtml(p.herramienta_nombre || '#' + p.herramienta)}</td>
                         <td>${escapeHtml(p.contratista_nombre || '#' + p.contratista)}</td>
                         <td class="text-danger fw-bold">${escapeHtml(p.fecha_devolucion_esperada)}</td>
+                        <td>${firmaBtn}</td>
                         <td>
                             <button class="btn btn-sm btn-success" onclick="devolverPrestamo(${p.id})">
                                 <i class="bi bi-check2-circle"></i> Devolver
                             </button>
                         </td>
                     </tr>
-                `).join('');
+                `;
+                }).join('');
             }
 
             // Resumen Mantenimientos
@@ -255,11 +298,16 @@
 
     document.getElementById('prestamoForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!signaturePad || signaturePad.isEmpty()) {
+            showGlobalAlert('Por favor dibuja la firma del responsable antes de procesar el préstamo.', 'warning');
+            return;
+        }
         const payload = {
             contratista: Number(document.getElementById('selectContratista').value),
             herramienta: Number(document.getElementById('selectHerramienta').value),
             fecha_devolucion_esperada: document.getElementById('fechaEsperada').value,
-            firma_digital_entrega: document.getElementById('firmaEntrega').checked,
+            firma_digital_entrega: true,
+            firma_imagen: signaturePad.toDataURL(),
         };
 
         try {
@@ -273,6 +321,7 @@
             }
             showGlobalAlert('Préstamo registrado correctamente. Herramienta marcada EN_USO.', 'success');
             document.getElementById('prestamoForm').reset();
+            signaturePad.clear();
             cargarDashboard();
         } catch (err) {
             console.error(err);

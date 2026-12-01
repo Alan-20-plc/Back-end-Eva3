@@ -3,47 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BuildCorp | Acceso</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Iniciar Sesión | BuildCorp & ConstructRental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
     <style>
-        body { font-family: 'Montserrat', sans-serif; background-color: #0b1c2c; height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .card { border: none; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 100%; max-width: 400px; }
-        .card-header { background-color: #ffffff; border-bottom: 3px solid #f39c12; text-align: center; padding: 25px 20px; border-radius: 10px 10px 0 0 !important; }
-        .brand { font-weight: 700; color: #0b1c2c; font-size: 1.5rem; letter-spacing: 1px; }
-        .brand span { color: #f39c12; }
-        label { font-weight: 600; font-size: 0.85rem; color: #495057; }
+        .login-container { max-width: 430px; margin: auto; }
     </style>
 </head>
-<body>
-    <div class="card">
-        <div class="card-header">
-            <div class="brand">Build<span>Corp</span> Enterprise</div>
-            <small class="text-muted">Portal de Gestión de Activos</small>
+<body class="d-flex flex-column min-vh-100 auth-bg-hero">
+
+    <nav class="navbar navbar-light shadow-sm py-3" style="background-color: #ffc107;">
+        <div class="container justify-content-center">
+            <a href="/catalogo" class="navbar-brand mb-0 h1 fw-bold text-dark text-decoration-none">
+                <i class="fas fa-tractor me-2"></i>Build<span class="text-white bg-dark px-2 py-1 rounded">Corp</span> Rental
+            </a>
         </div>
-        <div class="card-body p-4 bg-light">
-            <div id="loginAlert" class="alert d-none text-center small p-2" role="alert"></div>
-            <form id="loginForm">
-                <div class="mb-3">
-                    <label for="username" class="form-label">Usuario</label>
-                    <input type="text" id="username" class="form-control" placeholder="Ingresa tu usuario" required>
+    </nav>
+
+    <div class="container login-container flex-grow-1 d-flex align-items-center py-5">
+        <div class="card shadow-lg border-0 rounded-4 bg-white w-100">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="bg-warning bg-opacity-25 text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-user-lock fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">¡Hola! Ingresa tu usuario</h4>
+                    <small class="text-muted">Portal de Arriendo y Gestión de Activos</small>
                 </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Contraseña</label>
-                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+
+                <div id="loginAlert" class="alert d-none rounded-3 small p-3 text-center shadow-sm" role="alert"></div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold text-secondary">Usuario</label>
+                        <input type="text" id="username" autofocus required class="form-control form-control-lg py-2 bg-light border-0" placeholder="Escribe tu usuario">
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold text-secondary">Contraseña</label>
+                        <input type="password" id="password" required class="form-control form-control-lg py-2 bg-light border-0" placeholder="Escribe tu contraseña">
+                    </div>
+                    <button type="submit" id="btnLogin" class="btn btn-warning w-100 py-3 fw-bold rounded-pill shadow-sm mb-3 text-dark">
+                        Ingresar de forma segura
+                    </button>
+                </form>
+
+                <div class="text-center mt-2 pt-4 border-top">
+                    <p class="text-muted mb-3 small">¿Eres nuevo en BuildCorp Rental?</p>
+                    <a href="/registro" class="btn btn-outline-dark w-100 py-2 fw-bold rounded-pill shadow-sm">
+                        Crear una cuenta gratis
+                    </a>
                 </div>
-                <button type="submit" id="btnLogin" class="btn btn-warning w-100 fw-bold mt-2" style="color: #0b1c2c;">Iniciar Sesión</button>
-            </form>
-            <div class="text-center mt-3">
-                <small class="text-muted">¿No tienes cuenta? <a href="registro.html" class="text-primary text-decoration-none fw-bold">Regístrate aquí</a></small>
             </div>
         </div>
     </div>
 
+    <footer class="bg-dark bg-opacity-75 text-white text-center py-3 mt-auto border-top border-secondary">
+        <div class="container">
+            <p class="mb-0 small">BuildCorp Enterprise & ConstructRental · Arquitectura Distribuida REST + JWT</p>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script>
         if (getAccessToken()) {
-            window.location.replace('dashboard.html');
+            window.location.replace('/catalogo');
         }
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -59,14 +84,14 @@
 
             try {
                 await loginWithJwt(username, password);
-                window.location.href = 'dashboard.html';
+                window.location.href = '/catalogo';
             } catch (err) {
-                alertBox.className = 'alert alert-danger text-center small p-2';
-                alertBox.textContent = err.message;
+                alertBox.className = 'alert alert-danger rounded-3 small p-3 text-center shadow-sm';
+                alertBox.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${escapeHtml(err.message)}`;
                 alertBox.classList.remove('d-none');
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Iniciar Sesión';
+                btn.textContent = 'Ingresar de forma segura';
             }
         });
     </script>

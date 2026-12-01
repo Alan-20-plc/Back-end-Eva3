@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contratos Admin | BuildCorp Enterprise</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrapper">
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h4 class="mb-0"><i class="bi bi-tools text-warning me-2"></i>Build<span style="color:var(--brand-orange)">Corp</span></h4>
+        </div>
+        <ul class="list-unstyled components">
+            <li><a href="/dashboard"><i class="bi bi-grid-1x2-fill"></i> Panel de Control</a></li>
+            <li><a href="/inventario"><i class="bi bi-box-seam"></i> Inventario Admin</a></li>
+            <li class="active"><a href="/contratos"><i class="bi bi-file-earmark-text"></i> Contratos Admin</a></li>
+            <li><a href="/personal"><i class="bi bi-people-fill"></i> Personal</a></li>
+            <li><a href="/mantenimientos"><i class="bi bi-wrench-adjustable"></i> Mantenimientos</a></li>
+            <li><a href="/reportes"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a></li>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 20px;">
+            <li><a href="/catalogo" class="text-warning fw-bold"><i class="bi bi-shop"></i> Ver Tienda (Vista Usuario)</a></li>
+        </ul>
+    </nav>
+
+    <div id="content">
+        <nav class="top-navbar d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold text-dark">Administración de Contratos</h5>
+                <small class="text-muted">Control de arriendos, devoluciones y liberación de flota</small>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/catalogo" class="btn btn-warning btn-sm fw-bold text-dark">
+                    <i class="bi bi-shop me-1"></i> Ver Tienda (Vista Usuario)
+                </a>
+                <div class="user-badge">
+                    <i class="bi bi-person-circle me-1"></i> <span id="currentUserLabel">ADMIN</span>
+                </div>
+                <button type="button" onclick="logout()" class="btn btn-outline-danger btn-sm fw-bold">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="main-card">
+                <div class="main-card-header">
+                    <span><i class="fas fa-file-signature text-warning me-2"></i> CONTRATOS DE ARRIENDO</span>
+                    <select id="filtroEstado" class="form-select form-select-sm" style="width: 180px;">
+                        <option value="">Todos los estados</option>
+                        <option value="Activo">Activo</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Finalizado">Finalizado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Cliente</th>
+                                <th>Maquinaria</th>
+                                <th>Fecha Inicio</th>
+                                <th>Fecha Término</th>
+                                <th class="text-center">Días</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-center">Firma</th>
+                                <th class="text-center">Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contratosBody">
+                            <tr><td colspan="10" class="text-center py-5 text-muted">Cargando contratos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VER FIRMA -->
+<div class="modal fade" id="modalFirma" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="bi bi-pen-fill me-2"></i>Firma Digital del Contrato</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-4 bg-light">
+                <img id="modalFirmaImg" src="" alt="Firma Digital" class="img-fluid border rounded bg-white p-2 shadow-sm">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+    let contratosCache = [];
+    let firmaModal;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        firmaModal = new bootstrap.Modal(document.getElementById('modalFirma'));
+        if (requireAuth()) {
+            cargarContratos();
+        }
+        document.getElementById('filtroEstado').addEventListener('change', renderContratos);
+    });
+
+    function verFirma(dataUrl) {
+        document.getElementById('modalFirmaImg').src = dataUrl;
+        firmaModal.show();
+    }
+
+    async function cargarContratos() {
+        try {
+            const res = await apiFetch('/contratos/');
+            contratosCache = res.data || [];
+            renderContratos();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function badgeEstadoContrato(estado) {
+        const map = {
+            'Activo': 'bg-success',
+            'Pendiente': 'bg-warning text-dark',
+            'Finalizado': 'bg-secondary',
+            'Cancelado': 'bg-danger',
+        };
+        const cls = map[estado] || 'bg-secondary';
+        return `<span class="badge ${cls} rounded-pill px-3">${escapeHtml(estado)}</span>`;
+    }
+
+    function renderContratos() {
+        const filtro = document.getElementById('filtroEstado').value;
+        const lista = filtro ? contratosCache.filter(c => c.estado === filtro) : contratosCache;
+        const tbody = document.getElementById('contratosBody');
+
+        if (lista.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="text-center py-5 text-muted">
+                        <i class="fas fa-file-contract fs-1 opacity-50 mb-3 d-block"></i>
+                        No hay contratos registrados con ese filtro.
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        tbody.innerHTML = lista.map(c => {
+            const puedeGestionar = c.estado === 'Activo' || c.estado === 'Pendiente';
+            const firmaBtn = c.firma_imagen
+                ? `<button type="button" class="btn btn-sm btn-outline-dark" onclick="verFirma('${escapeHtml(c.firma_imagen)}')"><i class="bi bi-eye"></i> Ver</button>`
+                : '<span class="text-muted small">-</span>';
+            return `
+                <tr>
+                    <td class="fw-bold text-secondary">#${c.id}</td>
+                    <td>${escapeHtml(c.usuario_username || '')}</td>
+                    <td>
+                        <div class="fw-bold text-dark">${escapeHtml(c.herramienta_nombre || 'Equipo #' + c.herramienta)}</div>
+                        <code class="small">${escapeHtml(c.herramienta_codigo || '')}</code>
+                    </td>
+                    <td>${escapeHtml(c.fecha_inicio)}</td>
+                    <td>${escapeHtml(c.fecha_fin)}</td>
+                    <td class="text-center fw-semibold">${c.dias_totales}</td>
+                    <td class="text-end fw-bold text-success">${formatCLP(c.total_pagar)}</td>
+                    <td class="text-center">${firmaBtn}</td>
+                    <td class="text-center">${badgeEstadoContrato(c.estado)}</td>
+                    <td class="text-center">
+                        ${puedeGestionar ? `
+                            <button class="btn btn-sm btn-success me-1" onclick="finalizarContrato(${c.id})" title="Finalizar Contrato">
+                                <i class="fas fa-check-circle me-1"></i>Finalizar Contrato
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="cancelarContrato(${c.id})" title="Cancelar">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : '<span class="text-muted small">Cerrado</span>'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function finalizarContrato(id) {
+        if (!confirm('¿Confirmar devolución de maquinaria y finalizar contrato?')) return;
+        try {
+            const res = await apiFetch(`/contratos/${id}/finalizar/`, { method: 'POST' });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data), 'danger');
+                return;
+            }
+            showGlobalAlert('Contrato finalizado. Maquinaria liberada a DISPONIBLE.', 'success');
+            cargarContratos();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function cancelarContrato(id) {
+        if (!confirm('¿Deseas cancelar este contrato?')) return;
+        try {
+            const res = await apiFetch(`/contratos/${id}/cancelar/`, { method: 'POST' });
+            if (!res.ok) {
+                showGlobalAlert(formatApiError(res.data), 'danger');
+                return;
+            }
+            showGlobalAlert('Contrato cancelado. Maquinaria liberada a DISPONIBLE.', 'info');
+            cargarContratos();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+</script>
+</body>
+</html>

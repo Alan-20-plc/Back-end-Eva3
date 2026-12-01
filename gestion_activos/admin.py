@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Contratista, Herramienta, Prestamo, Mantenimiento
+from .models import Contratista, ContratoArriendo, Herramienta, Prestamo, Mantenimiento
 
 @admin.register(Contratista)
 class ContratistaAdmin(admin.ModelAdmin):
@@ -29,3 +29,9 @@ class MantenimientoAdmin(admin.ModelAdmin):
     list_display = ('herramienta', 'fecha_inicio', 'fecha_fin', 'proxima_fecha_preventiva')
     list_filter = ('fecha_inicio',)
     search_fields = ('herramienta__nombre', 'descripcion_falla')
+
+@admin.register(ContratoArriendo)
+class ContratoArriendoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'herramienta', 'usuario', 'fecha_inicio', 'fecha_fin', 'dias_totales', 'total_pagar', 'estado')
+    list_filter = ('estado', 'fecha_creacion')
+    search_fields = ('herramienta__nombre', 'usuario__username')

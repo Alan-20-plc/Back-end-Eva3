@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Maquinaria | BuildCorp Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR HORIZONTAL (VISTA USUARIO - EVA 2) -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3 sticky-top">
+        <div class="container">
+            <a href="/catalogo" class="navbar-brand fw-bold text-dark text-decoration-none fs-4">
+                <i class="fas fa-hammer text-warning me-2"></i>BuildCorp <span class="text-warning">Rental</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto align-items-lg-center">
+                    <li class="nav-item px-2"><a class="nav-link fw-semibold text-dark" href="/catalogo">Inicio / Catálogo</a></li>
+                    <li class="nav-item px-2"><a class="nav-link text-secondary fw-semibold" href="/mis_contratos">Mis Contratos</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    <span class="text-dark me-2 fw-semibold small d-none d-lg-inline">
+                        <i class="fas fa-user-circle text-primary me-1"></i> <span id="currentUserLabel">USUARIO</span>
+                    </span>
+
+                    <a href="/inventario" class="btn btn-outline-danger btn-sm fw-bold">
+                        <i class="fas fa-cogs me-1"></i> Panel Admin
+                    </a>
+
+                    <a href="/carro" class="btn btn-dark btn-sm fw-bold position-relative px-3" title="Carro de Arriendo">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                    </a>
+
+                    <button type="button" onclick="logout()" class="btn btn-outline-secondary btn-sm border-0" title="Cerrar sesión">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 flex-grow-1">
+        <div class="mb-4">
+            <a href="/catalogo" class="btn btn-outline-dark btn-sm fw-semibold">
+                <i class="fas fa-arrow-left me-1"></i> Volver al Catálogo
+            </a>
+        </div>
+
+        <div id="detalleContainer" class="row g-5 align-items-center bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+            <div class="col-12 text-center py-5 text-muted">Cargando detalle del equipo...</div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-auto border-top border-secondary">
+        <div class="container">
+            <h6 class="mb-1 fw-bold text-uppercase" style="font-size: 0.8rem;">BuildCorp Rental & ConstructRental</h6>
+            <p class="mb-0 text-muted small">Plataforma de Arriendo de Maquinaria Pesada · API REST + JWT</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        let maquinaActual = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (requireAuth()) {
+                cargarDetalle();
+            }
+        });
+
+        async function cargarDetalle() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) {
+                window.location.href = '/catalogo';
+                return;
+            }
+
+            try {
+                const res = await apiFetch(`/herramientas/${id}/`);
+                if (!res.ok || !res.data) {
+                    document.getElementById('detalleContainer').innerHTML =
+                        '<div class="col-12 text-center py-5 text-danger">Maquinaria no encontrada.</div>';
+                    return;
+                }
+                maquinaActual = res.data;
+                renderDetalle(maquinaActual);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderDetalle(m) {
+            const imgUrl = resolveMediaUrl(m.imagen);
+            const imgHtml = imgUrl
+                ? `<img src="${escapeHtml(imgUrl)}" class="img-fluid rounded-3 shadow-sm" alt="${escapeHtml(m.nombre)}" style="max-height: 400px; object-fit: contain;">`
+                : `<div class="bg-light text-secondary d-flex flex-column align-items-center justify-content-center rounded-3" style="height: 350px;"><i class="fas fa-tractor fs-1 opacity-25 mb-2"></i><span>Sin fotografía disponible</span></div>`;
+
+            const disponible = m.estado === 'DISPONIBLE';
+            const hoy = getTodayISO(0);
+            const manana = getTodayISO(1);
+
+            document.getElementById('detalleContainer').innerHTML = `
+                <div class="col-md-6 text-center">${imgHtml}</div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">${escapeHtml(m.marca)}</span>
+                        <span class="badge ${disponible ? 'bg-success' : 'bg-secondary'} px-3 py-2 rounded-pill fw-bold">${escapeHtml(m.estado)}</span>
+                        <code class="ms-auto">${escapeHtml(m.codigo_inventario)}</code>
+                    </div>
+
+                    <h1 class="fw-bold text-dark mb-3">${escapeHtml(m.nombre)}</h1>
+
+                    <div class="mb-4">
+                        <h3 class="text-success fw-bold mb-1">${formatCLP(m.precio_diario)} <small class="text-muted fs-6 fw-normal">/ día</small></h3>
+                        <p class="text-muted small mb-0">${escapeHtml(m.descripcion || 'Equipo certificado con mantención al día y listo para faena.')}</p>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-bold text-muted small">FECHA INICIO</label>
+                            <input type="date" id="fechaInicio" class="form-control" value="${hoy}" min="${hoy}">
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-bold text-muted small">FECHA TÉRMINO</label>
+                            <input type="date" id="fechaFin" class="form-control" value="${manana}" min="${hoy}">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted fw-semibold">Total estimado (<span id="diasEstimados">1</span> día/s):</span>
+                        <span class="fs-5 fw-bold text-dark" id="totalEstimado">${formatCLP(m.precio_diario)}</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" id="btnAgregarDetalle" class="btn btn-warning btn-lg fw-bold text-dark shadow-sm py-3" ${disponible ? '' : 'disabled'}>
+                            <i class="fas fa-cart-plus me-2"></i> ${disponible ? 'Agregar al Carro de Arriendo' : 'Equipo No Disponible'}
+                        </button>
+                        <a href="/carro" class="btn btn-outline-dark fw-semibold py-2">
+                            <i class="fas fa-shopping-cart me-1"></i> Ir al Carro de Arriendo
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            const fiInput = document.getElementById('fechaInicio');
+            const ffInput = document.getElementById('fechaFin');
+            const recalcular = () => {
+                const d1 = new Date(fiInput.value);
+                const d2 = new Date(ffInput.value);
+                const diff = Math.max(Math.round((d2 - d1) / (1000 * 60 * 60 * 24)), 1);
+                document.getElementById('diasEstimados').textContent = diff;
+                document.getElementById('totalEstimado').textContent = formatCLP(diff * (Number(m.precio_diario) || 0));
+            };
+            fiInput.addEventListener('change', recalcular);
+            ffInput.addEventListener('change', recalcular);
+
+            document.getElementById('btnAgregarDetalle').addEventListener('click', () => {
+                if (addToCart(maquinaActual, fiInput.value, ffInput.value)) {
+                    setTimeout(() => { window.location.href = '/carro'; }, 700);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

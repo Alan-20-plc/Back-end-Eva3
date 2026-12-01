@@ -1,7 +1,18 @@
 from datetime import date
 from django.contrib.auth.models import User
 from rest_framework import serializers
-from .models import Contratista, Herramienta, Mantenimiento, Prestamo
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from .models import Contratista, ContratoArriendo, Herramienta, Mantenimiento, Prestamo
+
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """Incluye username e is_staff en la respuesta del login JWT."""
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        data['username'] = self.user.username
+        data['is_staff'] = self.user.is_staff or self.user.is_superuser
+        return data
 
 
 class RegistroUsuarioSerializer(serializers.ModelSerializer):
@@ -58,18 +69,15 @@ class PrestamoSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def validate(self, data):
-        # Las reglas de disponibilidad y morosidad aplican al crear un nuevo préstamo
         if self.instance is None:
             contratista = data.get('contratista')
             herramienta = data.get('herramienta')
 
-            # REGLA 1: Validar si la herramienta está disponible
             if herramienta and herramienta.estado != 'DISPONIBLE':
                 raise serializers.ValidationError(
                     "Error: La herramienta no está disponible para préstamo."
                 )
 
-            # REGLA 2: Bloqueo Automático por Morosidad
             if contratista:
                 prestamos_atrasados = Prestamo.objects.filter(
                     contratista=contratista,
@@ -88,4 +96,38 @@ class PrestamoSerializer(serializers.ModelSerializer):
                         "OPERACIÓN DENEGADA: El contratista se encuentra bloqueado en el sistema."
                     )
 
+        return data
+
+
+class ContratoArriendoSerializer(serializers.ModelSerializer):
+    herramienta_nombre = serializers.CharField(source='herramienta.nombre', read_only=True)
+    herramienta_codigo = serializers.CharField(source='herramienta.codigo_inventario', read_only=True)
+    herramienta_precio_diario = serializers.IntegerField(source='herramienta.precio_diario', read_only=True)
+    herramienta_imagen = serializers.ImageField(source='herramienta.imagen', read_only=True)
+    usuario_username = serializers.CharField(source='usuario.username', read_only=True)
+
+    class Meta:
+        model = ContratoArriendo
+        fields = '__all__'
+        read_only_fields = ('usuario', 'dias_totales', 'total_pagar', 'fecha_creacion')
+
+    def validate(self, data):
+        fecha_inicio = data.get('fecha_inicio', getattr(self.instance, 'fecha_inicio', None))
+        fecha_fin = data.get('fecha_fin', getattr(self.instance, 'fecha_fin', None))
+        if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
+            raise serializers.ValidationError(
+                "La fecha de término no puede ser anterior a la fecha de inicio."
+            )
+
+        if self.instance is None:
+            herramienta = data.get('herramienta')
+            contratista = data.get('contratista')
+            if herramienta and herramienta.estado != 'DISPONIBLE':
+                raise serializers.ValidationError(
+                    f"La maquinaria '{herramienta.nombre}' no está disponible (estado actual: {herramienta.estado})."
+                )
+            if contratista and contratista.bloqueado_por_morosidad:
+                raise serializers.ValidationError(
+                    "OPERACIÓN DENEGADA: El contratista se encuentra bloqueado por morosidad."
+                )
         return data
