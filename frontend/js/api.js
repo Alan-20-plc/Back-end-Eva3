@@ -211,9 +211,10 @@ async function apiFetch(endpoint, options = {}, retryOn401 = true) {
 
     let data = null;
     if (response.status !== 204) {
-        const text = await response.text();
+        let text = await response.text();
         if (text) {
             try {
+                text = text.replace(/https?:\/\/[^"'\s]+\/media\//g, `${MEDIA_BASE_URL}/media/`);
                 data = JSON.parse(text);
             } catch {
                 data = text;
