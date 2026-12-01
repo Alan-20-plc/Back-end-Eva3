@@ -1,0 +1,248 @@
+[
+{
+  "model": "gestion_activos.contratista",
+  "pk": 1,
+  "fields": {
+    "rut": "134432423423",
+    "nombre_completo": "marcelo ",
+    "empresa": "bkn",
+    "telefono": "14223543534",
+    "bloqueado_por_morosidad": false
+  }
+},
+{
+  "model": "gestion_activos.contratista",
+  "pk": 2,
+  "fields": {
+    "rut": "19.876.543-2",
+    "nombre_completo": "Carlos Prueba",
+    "empresa": "Obras Test",
+    "telefono": "+56987654321",
+    "bloqueado_por_morosidad": false
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 1,
+  "fields": {
+    "codigo_inventario": "",
+    "nombre": "Placa Compactadora Vibratoria",
+    "marca": "",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-10-31",
+    "imagen": "maquinarias/4268-965-1.jpg",
+    "descripcion": "Equipo profesional marca  listo para faena.",
+    "precio_diario": 35000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 2,
+  "fields": {
+    "codigo_inventario": "asdasd",
+    "nombre": "Excavadora Oruga 20 Toneladas",
+    "marca": "",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-09",
+    "imagen": "maquinarias/images.jpg",
+    "descripcion": "Equipo profesional marca  listo para faena.",
+    "precio_diario": 35000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 3,
+  "fields": {
+    "codigo_inventario": "0000",
+    "nombre": "Excavadora Oruga 20 Toneladas",
+    "marca": "",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-09",
+    "imagen": "maquinarias/images_1.jpg",
+    "descripcion": "Equipo profesional marca  listo para faena.",
+    "precio_diario": 35000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 4,
+  "fields": {
+    "codigo_inventario": "HER-901",
+    "nombre": "Taladro Test EVA4",
+    "marca": "Bosch",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-29",
+    "imagen": "maquinarias/images_3.jpg",
+    "descripcion": "Equipo profesional marca Bosch listo para faena.",
+    "precio_diario": 35000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 5,
+  "fields": {
+    "codigo_inventario": "HER-902",
+    "nombre": "Esmeril Angular Test",
+    "marca": "DeWalt",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-29",
+    "imagen": "maquinarias/images_4.jpg",
+    "descripcion": "Equipo profesional marca DeWalt listo para faena.",
+    "precio_diario": 35000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 6,
+  "fields": {
+    "codigo_inventario": "MAQ-001",
+    "nombre": "Retroexcavadora CAT 416F2",
+    "marca": "Caterpillar",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-30",
+    "imagen": "maquinarias/maquina_fix_1.jpg",
+    "descripcion": "Retroexcavadora cargadora 4x4 ideal para excavación, zanjeo y movimiento de tierra en faenas.",
+    "precio_diario": 145000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 7,
+  "fields": {
+    "codigo_inventario": "MAQ-002",
+    "nombre": "Mini Cargador Bobcat S570",
+    "marca": "Bobcat",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-30",
+    "imagen": "maquinarias/maquina_fix_2.jpg",
+    "descripcion": "Minicargador compacto de alta maniobrabilidad para espacios reducidos y carga de áridos.",
+    "precio_diario": 98000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 8,
+  "fields": {
+    "codigo_inventario": "MAQ-003",
+    "nombre": "Excavadora Hidráulica Komatsu PC200",
+    "marca": "Komatsu",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-30",
+    "imagen": "maquinarias/maquina_fix_3.jpg",
+    "descripcion": "Excavadora sobre orugas de 20 toneladas para obras civiles y minería de mediana escala.",
+    "precio_diario": 220000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 9,
+  "fields": {
+    "codigo_inventario": "MAQ-004",
+    "nombre": "Rodillo Compactador Vibromax",
+    "marca": "JCB",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-30",
+    "imagen": "maquinarias/maquina_fix_6.jpg",
+    "descripcion": "Rodillo vibratorio autopropulsado para compactación de suelos, bases granulares y asfalto.",
+    "precio_diario": 115000
+  }
+},
+{
+  "model": "gestion_activos.herramienta",
+  "pk": 10,
+  "fields": {
+    "codigo_inventario": "MAQ-005",
+    "nombre": "Grúa Horquilla 3.5 Toneladas",
+    "marca": "Toyota",
+    "estado": "DISPONIBLE",
+    "fecha_adquisicion": "2026-11-30",
+    "imagen": "maquinarias/maquina_fix_8.jpg",
+    "descripcion": "Grúa horquilla diésel para carga, descarga y estiba de materiales paletizados en obra.",
+    "precio_diario": 75000
+  }
+},
+{
+  "model": "gestion_activos.prestamo",
+  "pk": 1,
+  "fields": {
+    "herramienta": 4,
+    "contratista": 2,
+    "fecha_entrega": "2026-11-29",
+    "fecha_devolucion_esperada": "2026-12-31",
+    "fecha_devolucion_real": "2026-11-29",
+    "firma_digital": null,
+    "firma_digital_entrega": true,
+    "firma_digital_devolucion": true,
+    "firma_imagen": null
+  }
+},
+{
+  "model": "gestion_activos.prestamo",
+  "pk": 2,
+  "fields": {
+    "herramienta": 5,
+    "contratista": 2,
+    "fecha_entrega": "2026-11-29",
+    "fecha_devolucion_esperada": "2026-12-31",
+    "fecha_devolucion_real": "2026-11-29",
+    "firma_digital": null,
+    "firma_digital_entrega": true,
+    "firma_digital_devolucion": true,
+    "firma_imagen": null
+  }
+},
+{
+  "model": "gestion_activos.mantenimiento",
+  "pk": 1,
+  "fields": {
+    "herramienta": 1,
+    "fecha_inicio": "2026-11-08",
+    "fecha_fin": null,
+    "descripcion_falla": "Mantenimiento preventivo programado",
+    "proxima_fecha_preventiva": "2026-11-13"
+  }
+},
+{
+  "model": "gestion_activos.mantenimiento",
+  "pk": 2,
+  "fields": {
+    "herramienta": 5,
+    "fecha_inicio": "2026-11-29",
+    "fecha_fin": null,
+    "descripcion_falla": "Revisión preventiva de prueba",
+    "proxima_fecha_preventiva": "2026-12-31"
+  }
+},
+{
+  "model": "gestion_activos.contratoarriendo",
+  "pk": 1,
+  "fields": {
+    "herramienta": 1,
+    "usuario": 3,
+    "contratista": null,
+    "fecha_inicio": "2026-11-30",
+    "fecha_fin": "2026-12-03",
+    "dias_totales": 3,
+    "total_pagar": 105000,
+    "estado": "Finalizado",
+    "firma_imagen": null,
+    "fecha_creacion": "2026-11-30T12:25:46.003Z"
+  }
+},
+{
+  "model": "gestion_activos.contratoarriendo",
+  "pk": 2,
+  "fields": {
+    "herramienta": 7,
+    "usuario": 3,
+    "contratista": null,
+    "fecha_inicio": "2026-11-30",
+    "fecha_fin": "2026-12-01",
+    "dias_totales": 1,
+    "total_pagar": 98000,
+    "estado": "Finalizado",
+    "firma_imagen": null,
+    "fecha_creacion": "2026-11-30T12:40:09.236Z"
+  }
+}
+]
